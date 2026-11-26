@@ -161,7 +161,20 @@ class HeatTransfer(QWidget):
         self.conductance_input.setEnabled(enabled)
 
     def timer_method(self):
+        step_time = self.dt
+        temperature1 = self.body1.temperature
+        temperature2 = self.body2.temperature
+        # Calculate BOTH heat flows using the temperatures before the update.
+        heat_flow1 = self.conductance * (temperature2 - temperature1)
+        heat_flow2 = self.conductance * (temperature1 - temperature2)
+        heat1 = heat_flow1 * step_time
+        heat2 = heat_flow2 * step_time
+        self.left_temperature = self.body1.add_heat(heat1)
+        self.right_temperature = self.body2.add_heat(heat2)
+
         self.time = self.time + self.dt
+        self.left_slider.setValue(int(round(self.left_temperature * 100)))
+        self.right_slider.setValue(int(round(self.right_temperature * 100)))
         self.update_display()
 
     def closeEvent(self, event):
