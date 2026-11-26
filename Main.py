@@ -11,6 +11,9 @@ class HeatTransfer(QWidget):
         self.right_temperature = 0.0
         self.time = 0.0
         self.dt = 0.1
+        self.time_history = []
+        self.body1_temp_history = []
+        self.body2_temp_history = []
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.timer_method)
         self.setupUI()
@@ -142,6 +145,10 @@ class HeatTransfer(QWidget):
                               self.right_heat_input.value(), self.right_temperature)
             self.conductance = self.conductance_input.value()
             self.time = 0.0
+            self.time_history = [0.0]
+            self.body1_temp_history = [self.body1.temperature]
+            self.body2_temp_history = [self.body2.temperature]
+
             # Divide a timer interval into smaller steps if the heat transfer is fast.
             # This prevents a numerical step from overshooting thermal equilibrium.
             capacity1 = self.body1.mass * self.body1.specific_heat
@@ -179,6 +186,10 @@ class HeatTransfer(QWidget):
             self.right_temperature = self.body2.add_heat(heat2)
 
         self.time = self.time + self.dt
+        self.time_history.append(self.time)
+        self.body1_temp_history.append(self.left_temperature)
+        self.body2_temp_history.append(self.right_temperature)
+
         self.left_slider.setValue(int(round(self.left_temperature * 100)))
         self.right_slider.setValue(int(round(self.right_temperature * 100)))
         self.update_display()
