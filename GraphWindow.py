@@ -11,10 +11,7 @@ class GraphWindow(QWidget):
         # Close the separate Matplotlib window; keep its Figure for the QLabel.
         plt.close(self.fig)
         self.setupUI()
-        self.ax.set_xlabel("Time [s]")
-        self.ax.set_ylabel("Temperature [°C]")
-        self.ax.set_title("Heat conduction between two bodies")
-        self.show_graph()
+        self.clear_graph()
 
     def setupUI(self):
         self.setWindowTitle("Heat Transfer - Graphs")
@@ -30,6 +27,9 @@ class GraphWindow(QWidget):
         self.draw_button = QPushButton("Draw", self)
         self.draw_button.setGeometry(585, 100, 170, 36)
         self.draw_button.clicked.connect(self.draw_graph)
+        self.clear_button = QPushButton("Clear", self)
+        self.clear_button.setGeometry(585, 146, 170, 36)
+        self.clear_button.clicked.connect(self.clear_graph)
         self.status_label = QLabel("Run a simulation before drawing.", self)
         self.status_label.setGeometry(15, 395, 735, 45)
         self.status_label.setWordWrap(True)
@@ -48,7 +48,15 @@ class GraphWindow(QWidget):
                          color="blue", label="Body 2")
         self.ax.legend()
         self.show_graph()
-        self.status_label.setText("Curve added. Select another body to add a second curve.")
+        self.status_label.setText("Curve added. Select another body or click Clear.")
+
+    def clear_graph(self):
+        self.ax.clear()
+        self.ax.set_xlabel("Time [s]")
+        self.ax.set_ylabel("Temperature [°C]")
+        self.ax.set_title("Heat conduction between two bodies")
+        self.show_graph()
+        self.status_label.setText("Graph cleared. Simulation data is unchanged.")
 
     def show_graph(self):
         # Save the graph as an image and show it inside the Qt window.
