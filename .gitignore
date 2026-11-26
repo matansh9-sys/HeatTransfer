@@ -1,0 +1,6 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+heat_transfer_graph.png
+heat_transfer_results.csv
