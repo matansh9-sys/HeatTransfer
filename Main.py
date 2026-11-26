@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import QApplication, QWidget, QLabel, QPushButton
 from PySide6.QtWidgets import QSlider, QDoubleSpinBox
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from Body import Body
 
 
@@ -11,6 +11,8 @@ class HeatTransfer(QWidget):
         self.right_temperature = 0.0
         self.time = 0.0
         self.dt = 0.1
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.timer_method)
         self.setupUI()
 
     def setupUI(self):
@@ -100,6 +102,11 @@ class HeatTransfer(QWidget):
         self.right_heat_input.setValue(1000)
         self.right_heat_input.setSuffix(" J/(kg·°C)")
 
+        self.start_stop_button = QPushButton("Start", self)
+        self.start_stop_button.setGeometry(270, 293, 120, 30)
+        self.start_stop_button.setCheckable(True)
+        self.start_stop_button.toggled.connect(self.start_stop_button_method)
+
         self.time_label = QLabel("Time: 0.0 s", self)
         self.time_label.setGeometry(20, 412, 620, 30)
         self.time_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -109,12 +116,14 @@ class HeatTransfer(QWidget):
         self.update_display()
 
     def left_temperature_changed(self, value):
-        self.left_temperature = value / 100
-        self.update_display()
+        if not self.start_stop_button.isChecked():
+            self.left_temperature = value / 100
+            self.update_display()
 
     def right_temperature_changed(self, value):
-        self.right_temperature = value / 100
-        self.update_display()
+        if not self.start_stop_button.isChecked():
+            self.right_temperature = value / 100
+            self.update_display()
 
     def update_display(self):
         self.left_temp_label.setText(f"T1 = {self.left_temperature:.2f} °C")
@@ -125,6 +134,38 @@ class HeatTransfer(QWidget):
         self.right_body_color.setStyleSheet(f"background-color: rgb({right_red}, 0, 0);")
         self.time_label.setText(f"Time: {self.time:.1f} s")
 
+    def start_stop_button_method(self, checked):
+        if checked:
+            self.body1 = Body(self.left_mass_input.value(),
+                              self.left_heat_input.value(), self.left_temperature)
+            self.body2 = Body(self.right_mass_input.value(),
+                              self.right_heat_input.value(), self.right_temperature)
+            self.conductance = self.conductance_input.value()
+            self.time = 0.0
+            self.set_inputs_enabled(False)
+            self.start_stop_button.setText("Stop")
+            self.update_display()
+            self.timer.start(100)
+        else:
+            self.timer.stop()
+            self.set_inputs_enabled(True)
+            self.start_stop_button.setText("Start")
+
+    def set_inputs_enabled(self, enabled):
+        self.left_slider.setEnabled(enabled)
+        self.right_slider.setEnabled(enabled)
+        self.left_mass_input.setEnabled(enabled)
+        self.right_mass_input.setEnabled(enabled)
+        self.left_heat_input.setEnabled(enabled)
+        self.right_heat_input.setEnabled(enabled)
+        self.conductance_input.setEnabled(enabled)
+
+    def timer_method(self):
+        self.time = self.time + self.dt
+        self.update_display()
+
+    def closeEvent(self, event):
+        self.timer.stop()
 
 
 if __name__ == "__main__":
