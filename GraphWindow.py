@@ -17,6 +17,10 @@ class GraphWindow(QWidget):
     def setupUI(self):
         self.setWindowTitle("Heat Transfer - Graphs")
         self.setFixedSize(765, 455)
+        self.setStyleSheet("""
+            QWidget { background-color: #edf1f6; color: #203247; font-size: 13px; }
+            QComboBox, QPushButton { background-color: white; padding: 5px; }
+        """)
         self.graph_label = QLabel(self)
         self.graph_label.setGeometry(10, 10, 560, 380)
         self.body_label = QLabel("Temperature history", self)

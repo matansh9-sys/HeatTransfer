@@ -25,9 +25,18 @@ class HeatTransfer(QWidget):
     def setupUI(self):
         self.setWindowTitle("Heat Transfer - Simulation")
         self.setFixedSize(660, 460)
+        self.setStyleSheet("""
+            QWidget { background-color: #edf1f6; color: #203247; font-size: 13px; }
+            QDoubleSpinBox { background-color: white; padding: 3px; }
+            QPushButton { background-color: #dce5f0; border: 1px solid #a4b5c9;
+                          border-radius: 5px; padding: 5px; }
+            QPushButton:checked { background-color: #f7d5d2; }
+            QPushButton:disabled { color: #8997a5; }
+        """)
         self.title = QLabel("HEAT CONDUCTION", self)
         self.title.setGeometry(20, 10, 620, 35)
         self.title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.title.setStyleSheet("font-size: 22px; font-weight: bold;")
 
         self.left_name = QLabel("Body 1", self)
         self.left_name.setGeometry(95, 54, 135, 25)
