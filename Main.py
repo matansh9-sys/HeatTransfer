@@ -142,6 +142,11 @@ class HeatTransfer(QWidget):
                               self.right_heat_input.value(), self.right_temperature)
             self.conductance = self.conductance_input.value()
             self.time = 0.0
+            # Divide a timer interval into smaller steps if the heat transfer is fast.
+            # This prevents a numerical step from overshooting thermal equilibrium.
+            capacity1 = self.body1.mass * self.body1.specific_heat
+            capacity2 = self.body2.mass * self.body2.specific_heat
+            self.steps = int(self.conductance * self.dt * (1 / capacity1 + 1 / capacity2)) + 1
             self.set_inputs_enabled(False)
             self.start_stop_button.setText("Stop")
             self.update_display()
@@ -161,16 +166,17 @@ class HeatTransfer(QWidget):
         self.conductance_input.setEnabled(enabled)
 
     def timer_method(self):
-        step_time = self.dt
-        temperature1 = self.body1.temperature
-        temperature2 = self.body2.temperature
-        # Calculate BOTH heat flows using the temperatures before the update.
-        heat_flow1 = self.conductance * (temperature2 - temperature1)
-        heat_flow2 = self.conductance * (temperature1 - temperature2)
-        heat1 = heat_flow1 * step_time
-        heat2 = heat_flow2 * step_time
-        self.left_temperature = self.body1.add_heat(heat1)
-        self.right_temperature = self.body2.add_heat(heat2)
+        step_time = self.dt / self.steps
+        for i in range(self.steps):
+            temperature1 = self.body1.temperature
+            temperature2 = self.body2.temperature
+            # Calculate BOTH heat flows using the temperatures before the update.
+            heat_flow1 = self.conductance * (temperature2 - temperature1)
+            heat_flow2 = self.conductance * (temperature1 - temperature2)
+            heat1 = heat_flow1 * step_time
+            heat2 = heat_flow2 * step_time
+            self.left_temperature = self.body1.add_heat(heat1)
+            self.right_temperature = self.body2.add_heat(heat2)
 
         self.time = self.time + self.dt
         self.left_slider.setValue(int(round(self.left_temperature * 100)))
