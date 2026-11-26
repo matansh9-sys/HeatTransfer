@@ -2,6 +2,7 @@ from PySide6.QtWidgets import QApplication, QWidget, QLabel, QPushButton
 from PySide6.QtWidgets import QSlider, QDoubleSpinBox
 from PySide6.QtCore import Qt, QTimer
 from Body import Body
+from GraphWindow import GraphWindow
 
 
 class HeatTransfer(QWidget):
@@ -17,6 +18,7 @@ class HeatTransfer(QWidget):
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.timer_method)
         self.setupUI()
+        self.graph_window = GraphWindow(self)
 
     def setupUI(self):
         self.setWindowTitle("Heat Transfer - Simulation")
@@ -110,6 +112,9 @@ class HeatTransfer(QWidget):
         self.start_stop_button.setCheckable(True)
         self.start_stop_button.toggled.connect(self.start_stop_button_method)
 
+        self.graph_button = QPushButton("Graphs", self)
+        self.graph_button.setGeometry(270, 332, 120, 30)
+        self.graph_button.clicked.connect(self.open_graph_window)
         self.time_label = QLabel("Time: 0.0 s", self)
         self.time_label.setGeometry(20, 412, 620, 30)
         self.time_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -194,8 +199,12 @@ class HeatTransfer(QWidget):
         self.right_slider.setValue(int(round(self.right_temperature * 100)))
         self.update_display()
 
+    def open_graph_window(self):
+        self.graph_window.show()
+
     def closeEvent(self, event):
         self.timer.stop()
+        self.graph_window.close()
 
 
 if __name__ == "__main__":
