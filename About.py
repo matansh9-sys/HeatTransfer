@@ -5,6 +5,9 @@ from PySide6.QtGui import QDesktopServices, QPixmap
 from PySide6.QtWidgets import QApplication, QLabel, QPushButton, QWidget
 
 
+GITHUB_REPOSITORY_URL = "https://github.com/matansh9-sys/HeatTransfer"
+
+
 class AboutWindow(QWidget):
     def __init__(self):
         super().__init__()
@@ -54,9 +57,13 @@ class AboutWindow(QWidget):
         self.instagram_button.setGeometry(146, 76, 142, 28)
         self.instagram_button.clicked.connect(self._open_instagram)
 
-        self.github_button = QPushButton("GitHub Repository", self)
+        self.github_button = QPushButton(GITHUB_REPOSITORY_URL, self)
         self.github_button.setGeometry(35, 485, 310, 32)
-        self.github_button.setEnabled(False)
+        self.github_button.setAccessibleName("GitHub Repository")
+        self.github_button.clicked.connect(self._open_github)
+
+    def _open_github(self):
+        QDesktopServices.openUrl(QUrl(GITHUB_REPOSITORY_URL))
 
     def _open_email(self):
         QDesktopServices.openUrl(QUrl("mailto:matansh9@gmail.com"))
