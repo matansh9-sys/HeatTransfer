@@ -1,9 +1,11 @@
+from pathlib import Path
+
 from PySide6.QtWidgets import QApplication, QWidget, QLabel, QPushButton
 from PySide6.QtWidgets import QSlider, QDoubleSpinBox
 from PySide6.QtCore import Qt, QTimer
 from Body import Body
 from GraphWindow import GraphWindow
-from AboutWindow import AboutWindow
+from About import AboutWindow
 
 
 class HeatTransfer(QWidget):
@@ -25,18 +27,10 @@ class HeatTransfer(QWidget):
     def setupUI(self):
         self.setWindowTitle("Heat Transfer - Simulation")
         self.setFixedSize(660, 460)
-        self.setStyleSheet("""
-            QWidget { background-color: #edf1f6; color: #203247; font-size: 13px; }
-            QDoubleSpinBox { background-color: white; padding: 3px; }
-            QPushButton { background-color: #dce5f0; border: 1px solid #a4b5c9;
-                          border-radius: 5px; padding: 5px; }
-            QPushButton:checked { background-color: #f7d5d2; }
-            QPushButton:disabled { color: #8997a5; }
-        """)
         self.title = QLabel("HEAT CONDUCTION", self)
+        self.title.setObjectName("simulationTitle")
         self.title.setGeometry(20, 10, 620, 35)
         self.title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.title.setStyleSheet("font-size: 22px; font-weight: bold;")
 
         self.left_name = QLabel("Body 1", self)
         self.left_name.setGeometry(95, 54, 135, 25)
@@ -47,8 +41,8 @@ class HeatTransfer(QWidget):
 
         # A gray connector represents the thermal link between the bodies.
         self.connector = QLabel(self)
+        self.connector.setObjectName("thermalConnector")
         self.connector.setGeometry(230, 155, 200, 26)
-        self.connector.setStyleSheet("background-color: #8e99a6;")
 
         self.left_body_color = QLabel(self)
         self.left_body_color.setGeometry(95, 82, 135, 170)
@@ -168,6 +162,14 @@ class HeatTransfer(QWidget):
             self.body1_temp_history = [self.body1.temperature]
             self.body2_temp_history = [self.body2.temperature]
 
+            # אני מבין שלפתרון הנומרי שעשיתי צריך הסבר, שכן היה לי מאוד קשה לחשוב עליו
+            # אז נעזרתי ב-AI כדי להגיע לפתרון. מבחינה נומרית, השתמשתי בשיטת אוילר
+            # המפורשת לחישוב שינוי הטמפרטורה של שני הגופים. מכיוון שצעד זמן גדול
+            # ביחס לקצב מעבר החום עלול לגרום לחצייה של טמפרטורת שיווי המשקל ולתנודות
+            # שאינן פיזיקליות, חילקתי את צעד הזמן למספר צעדי משנה המחושב לפי מקדם
+            # מעבר החום וקיבולי החום של הגופים. באופן זה ניתן למנוע את חציית שיווי
+            # המשקל מבלי לשנות את קצב עדכון הממשק הגרפי. בנוסף, חישבתי את כמות החום
+            # המועברת לשני הגופים לפני עדכון הטמפרטורות שלהם, כדי לשמור על מאזן האנרגיה במערכת.
             # Divide a timer interval into smaller steps if the heat transfer is fast.
             # This prevents a numerical step from overshooting thermal equilibrium.
             capacity1 = self.body1.mass * self.body1.specific_heat
@@ -218,6 +220,8 @@ class HeatTransfer(QWidget):
 
     def open_about_window(self):
         self.about_window.show()
+        self.about_window.raise_()
+        self.about_window.activateWindow()
 
     def closeEvent(self, event):
         self.timer.stop()
@@ -227,6 +231,8 @@ class HeatTransfer(QWidget):
 
 if __name__ == "__main__":
     app = QApplication()
+    stylesheet = Path(__file__).with_name("style.qss")
+    app.setStyleSheet(stylesheet.read_text(encoding="utf-8"))
     window = HeatTransfer()
     window.show()
     app.exec()
